@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learnify — level up your brain</title>
-<meta name="description" content="Learnify: Code Prodigy + Shukr Quest in one game. Learn to code and learn how a real app is built, with leagues, blitz battles, quests, chests and collectible cards.">
+<meta name="description" content="Learnify: Code Prodigy + Shukr Quest + Husband Quest in one game. Learn to code, learn how a real app is built and become a better husband the Sunnah way, with leagues, blitz battles, quests, chests and collectible cards.">
 <meta name="theme-color" content="#140f34">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,7 +37,7 @@ h1{font-size:28px;margin:6px 0 2px}h2{font-size:20px;margin:0 0 8px}
 .worlds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .world{position:relative;border:3px solid var(--line);border-radius:22px;padding:14px 12px 12px;text-align:left;min-height:178px;overflow:hidden;box-shadow:0 6px 0 #0d0a2b;transition:transform .1s;display:flex;flex-direction:column}
 .world:active{transform:translateY(4px);box-shadow:0 2px 0 #0d0a2b}
-.world.code{background:linear-gradient(160deg,#2b6cff,#5b2bd6)}.world.shukr{background:linear-gradient(160deg,#16a37f,#7b2fc4)}
+.world.code{background:linear-gradient(160deg,#2b6cff,#5b2bd6)}.world.husband{background:linear-gradient(160deg,#e0457b,#7b2fc4);grid-column:1/-1;min-height:0}.world.shukr{background:linear-gradient(160deg,#16a37f,#7b2fc4)}
 .world .em{font-size:44px;filter:drop-shadow(0 4px 0 #0004)}.world h3{margin:4px 0 0;font-size:19px}.world .s{font-size:12.5px;opacity:.9;flex:1}
 .world .tag{position:absolute;top:10px;right:10px;background:#0006;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
 .world .wbar{height:8px;background:#0005;border-radius:6px;overflow:hidden;margin-top:6px}.world .wbar i{display:block;height:100%;background:#fff}
@@ -112,20 +112,22 @@ function weekId(){var d=new Date();var day=(d.getDay()+6)%7;d.setDate(d.getDate(
 function rng(seed){var h=1779033703^seed.length;for(var i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 
 /* ---------- worlds (same origin: read their saves directly) ---------- */
-var WORLDS={code:{key:'codeprodigy.v1',name:'Code Prodigy',em:'⚡',url:'code/',sub:'Learn to code: Python, JS, AI, ML & more'},shukr:{key:'shukrQuest.v1',name:'Shukr Quest',em:'🌙',url:'shukr/',sub:'How a real app is built, with pets & battles'}};
+var WORLDS={code:{key:'codeprodigy.v1',name:'Code Prodigy',em:'⚡',url:'code/',sub:'Learn to code: Python, JS, AI, ML & more'},shukr:{key:'shukrQuest.v1',name:'Shukr Quest',em:'🌙',url:'shukr/',sub:'How a real app is built, with pets & battles'},husband:{key:'hq-state-v1',name:'Husband Quest',em:'💞',url:'husband/',sub:'Be the best husband, the Sunnah way'}};
+var WL=['code','shukr','husband'];
 function wsave(w){try{return JSON.parse(localStorage.getItem(WORLDS[w].key))||{}}catch(e){return{}}}
 function wxp(w){return Math.max(0,Number(wsave(w).xp)||0)}
-function wprog(w){var s=wsave(w);if(w==='code'){var n=Object.keys(s.done||{}).length;return [n,51]}var n2=Object.keys(s.stars||{}).length;return [n2,9]}
+function wprog(w){var s=wsave(w);if(w==='code'){var n=Object.keys(s.done||{}).length;return [n,51]}if(w==='husband')return [(s.done||[]).length,32];var n2=Object.keys(s.stars||{}).length;return [n2,9]}
 
 /* ---------- hub state ---------- */
 var KEY='learnify.v1';
 function D(){return{xp:0,gems:0,streak:0,lastDay:'',best:0,freeze:0,day:null,week:null,tier:0,qc:[],album:{},chests:0,blitzBest:0,survBest:0,sound:true,cal:[],seenWelcome:false,lastLvl:0,blitzToday:0,survToday:0,leagueSeen:''}}
 var S=(function(){var d=D();try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object'){for(var k in d)if(!(k in s))s[k]=d[k];return s}}catch(e){}return d})();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function total(){return S.xp+wxp('code')+wxp('shukr')}
-function snap(){return{code:wxp('code'),shukr:wxp('shukr'),hub:S.xp}}
-function todayXP(w){if(!S.day)return 0;var b=S.day.base;if(w)return Math.max(0,(w==='hub'?S.xp:wxp(w))-b[w]);return Math.max(0,total()-(b.code+b.shukr+b.hub))}
-function weekXP(){if(!S.week)return 0;var b=S.week.base;return Math.max(0,total()-(b.code+b.shukr+b.hub))}
+function total(){return S.xp+wxp('code')+wxp('shukr')+wxp('husband')}
+function snap(){return{code:wxp('code'),shukr:wxp('shukr'),husband:wxp('husband'),hub:S.xp}}
+function bsum(b){if(b.husband==null)b.husband=wxp('husband');return b.code+b.shukr+b.husband+b.hub}
+function todayXP(w){if(!S.day)return 0;var b=S.day.base;if(w){bsum(b);return Math.max(0,(w==='hub'?S.xp:wxp(w))-b[w])}return Math.max(0,total()-bsum(b))}
+function weekXP(){if(!S.week)return 0;var b=S.week.base;return Math.max(0,total()-bsum(b))}
 var lvlOf=function(x){return Math.floor(Math.sqrt(x/60))+1},lvlXp=function(l){return 60*(l-1)*(l-1)};
 var TITLES=[[1,'Curious Cub 🐣'],[3,'Spark ✨'],[6,'Apprentice 📘'],[10,'Builder 🛠️'],[15,'Hacker 💻'],[21,'Scholar 🎓'],[28,'Architect 🏛️'],[36,'Sage 🧠'],[45,'Prodigy ⚡'],[60,'Legend 👑']];
 function title(l){return TITLES.filter(function(t){return l>=t[0]}).pop()[1]}
@@ -149,7 +151,7 @@ function rollover(){
   }
   save();
 }
-function weekXPFor(w){var b=w.base;return Math.max(0,total()-(b.code+b.shukr+b.hub))}
+function weekXPFor(w){var b=w.base;return Math.max(0,total()-bsum(b))}
 function markActive(){var t=dk(0);if(S.lastDay===t)return;S.streak=S.lastDay===dk(-1)?S.streak+1:1;S.lastDay=t;S.best=Math.max(S.best,S.streak);save();if(S.streak>1){sfx('streak');toast('🔥 '+S.streak+'-day streak!')}}
 
 /* ---------- league (simulated rivals, deterministic per week) ---------- */
@@ -167,7 +169,8 @@ function leagueRows(w,final){
 var QPOOL=[
  {id:'c40',ic:'⚡',t:'Earn 40 XP in Code Prodigy',f:function(){return [todayXP('code'),40]},r:{g:20,c:1}},
  {id:'s30',ic:'🌙',t:'Earn 30 XP in Shukr Quest',f:function(){return [todayXP('shukr'),30]},r:{g:20,c:1}},
- {id:'both',ic:'🌈',t:'Earn XP in BOTH worlds today',f:function(){return [(todayXP('code')>0?1:0)+(todayXP('shukr')>0?1:0),2]},r:{g:30,c:1}},
+ {id:'h30',ic:'💞',t:'Earn 30 XP in Husband Quest',f:function(){return [todayXP('husband'),30]},r:{g:20,c:1}},
+ {id:'both',ic:'🌈',t:'Earn XP in 2 different worlds today',f:function(){return [Math.min(2,WL.filter(function(w){return todayXP(w)>0}).length),2]},r:{g:30,c:1}},
  {id:'b8',ic:'⏱️',t:'Score 8+ in a Brain Blitz',f:function(){return [S.blitzToday,8]},r:{g:25,c:1}},
  {id:'v10',ic:'❤️',t:'Survive 10 questions in Survival',f:function(){return [S.survToday,10]},r:{g:25,c:1}},
  {id:'t100',ic:'💯',t:'Earn 100 XP anywhere today',f:function(){return [todayXP(),100]},r:{g:40,c:2}},
@@ -207,11 +210,11 @@ function route(){rollover();if(todayXP()>0)markActive();tabs();({home:home,blitz
 function hud(){var x=total(),l=lvlOf(x),a=lvlXp(l),b=lvlXp(l+1);return '<div class="hud"><div class="pill">🔥 '+S.streak+'</div><div class="lvl"><b>Lv '+l+' · '+title(l)+'</b><div class="bar"><i style="width:'+Math.round((x-a)/(b-a)*100)+'%"></i></div></div><div class="pill">💎 '+S.gems+'</div></div>'}
 function home(){
   var hr=new Date().getHours(),q=quests(),risk=S.lastDay!==dk(0)&&S.streak>0&&hr>=17;
-  var nextW=todayXP('code')<=todayXP('shukr')?'code':'shukr';
+  var nextW=WL.slice().sort(function(a,b){return todayXP(a)-todayXP(b)})[0];
   var h=hud();
   if(risk)h+='<div class="banner"><span style="font-size:26px">⏳</span><span>Your '+S.streak+'-day streak ends at midnight! One quick round saves it.</span></div>';
-  h+='<h1>Pick your world</h1><div class="mut sm">Every XP you earn in either world levels up your Learnify rank and your league score.</div>';
-  h+='<div class="worlds">'+['code','shukr'].map(function(w){var W=WORLDS[w],p=wprog(w),t=todayXP(w);return '<button class="world '+w+(w===nextW?' glow':'')+'" data-w="'+w+'"><span class="tag">'+(t?'+'+t+' today':'Play ▶')+'</span><div class="em">'+W.em+'</div><h3>'+W.name+'</h3><div class="s">'+W.sub+'</div><div class="sm">'+p[0]+'/'+p[1]+' '+(w==='code'?'lessons':'levels')+' · '+wxp(w)+' XP</div><div class="wbar"><i style="width:'+Math.min(100,Math.round(p[0]/p[1]*100))+'%"></i></div></button>'}).join('')+'</div>';
+  h+='<h1>Pick your world</h1><div class="mut sm">Every XP you earn in any world levels up your Learnify rank and your league score.</div>';
+  h+='<div class="worlds">'+WL.map(function(w){var W=WORLDS[w],p=wprog(w),t=todayXP(w);return '<button class="world '+w+(w===nextW?' glow':'')+'" data-w="'+w+'"><span class="tag">'+(t?'+'+t+' today':'Play ▶')+'</span><div class="em">'+W.em+'</div><h3>'+W.name+'</h3><div class="s">'+W.sub+'</div><div class="sm">'+p[0]+'/'+p[1]+' '+(w==='shukr'?'levels':'lessons')+' · '+wxp(w)+' XP</div><div class="wbar"><i style="width:'+Math.min(100,Math.round(p[0]/p[1]*100))+'%"></i></div></button>'}).join('')+'</div>';
   h+='<div class="card"><div class="row" style="justify-content:space-between"><h2>🎯 Daily quests</h2><span class="sm mut">resets midnight</span></div>'+q.map(function(x){var v=x.f(),done=v[0]>=v[1],cl=S.qc.indexOf(x.id)>=0;return '<div class="q"><div class="ic">'+x.ic+'</div><div class="t">'+x.t+'<div class="pb"><i style="width:'+Math.min(100,v[0]/v[1]*100)+'%"></i></div><span class="sm mut">'+Math.min(v[0],v[1])+'/'+v[1]+' · 💎'+x.r.g+' 🎁'+x.r.c+'</span></div><button class="claim" data-q="'+x.id+'" '+(done&&!cl?'':'disabled')+'>'+(cl?'✓':'Claim')+'</button></div>'}).join('')+'</div>';
   h+='<div class="card row"><div style="font-size:54px" class="'+(S.chests?'chest':'')+'">🎁</div><div style="flex:1"><h2 style="margin:0">'+S.chests+' chest'+(S.chests===1?'':'s')+'</h2><div class="sm mut">Each holds a collectible card + gems. Earn them from quests, level-ups, Blitz and leagues.</div></div></div>';
   if(S.chests)h+='<button class="btn gold" id="open">Open a chest 🎁</button>';
@@ -228,8 +231,8 @@ function openChest(){if(S.chests<1)return;S.chests--;var c=rollCard(),gem=10+(Ma
 
 /* ---------- Brain Blitz + Survival ---------- */
 var BZ=null,bzMode='mix';
-function blitzMenu(){var h=hud()+'<h1>⚔️ Brain Blitz</h1><div class="mut sm">Rapid-fire questions from both worlds. Combos multiply your XP.</div>';
-  h+='<div class="seg">'+[['mix','🌈 Mixed'],['code','⚡ Code'],['shukr','🌙 Shukr']].map(function(m){return '<button data-m="'+m[0]+'" class="'+(bzMode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div>';
+function blitzMenu(){var h=hud()+'<h1>⚔️ Brain Blitz</h1><div class="mut sm">Rapid-fire questions from all worlds. Combos multiply your XP.</div>';
+  h+='<div class="seg">'+[['mix','🌈 Mix'],['code','⚡ Code'],['shukr','🌙 Shukr'],['husband','💞 Husband']].map(function(m){return '<button data-m="'+m[0]+'" class="'+(bzMode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div>';
   h+='<div class="card"><h2>⏱️ 60-second Blitz</h2><div class="sm mut">Right = +1 and +2s at 3x combo. Wrong = −5s. Best: '+S.blitzBest+'</div><div style="margin-top:12px"><button class="btn" id="b1">Start Blitz</button></div></div>';
   h+='<div class="card"><h2>❤️ Survival</h2><div class="sm mut">3 hearts, endless questions, faster every 5. Best: '+S.survBest+'</div><div style="margin-top:12px"><button class="btn pur" id="b2">Start Survival</button></div></div>';
   h+='<div class="card sm mut">'+(window.QBANK||[]).length+' questions in the pool. Hit new personal bests for a bonus chest 🎁</div>';
@@ -272,12 +275,12 @@ function cards(){var L=cardList(),own=L.filter(function(c){return S.album[c.id]}
   h+='<button class="btn pur" id="buy" style="margin-bottom:14px" '+(S.gems<120?'disabled':'')+'>Buy chest · 120 💎</button>';
   ['l','e2','r','c'].forEach(function(r){var cs=L.filter(function(c){return c.r===r});h+='<h2>'+RAR[r][0]+' <span class="sm mut">'+cs.filter(function(c){return S.album[c.id]}).length+'/'+cs.length+'</span></h2><div class="album" style="margin-bottom:14px">'+cs.map(function(c){var n=S.album[c.id];return n?'<button class="tc '+r+'" data-c="'+c.id+'">'+(n>1?'<span class="cnt">x'+n+'</span>':'')+'<div class="e">'+c.e+'</div>'+esc(c.n)+'</button>':'<div class="tc lock"><div class="e">❔</div>???</div>'}).join('')+'</div>'});
   app.innerHTML=h;var o=$('#open');if(o)o.onclick=openChest;$('#buy').onclick=function(){if(S.gems<120)return toast('Need 120 💎');S.gems-=120;S.chests++;save();openChest()};
-  app.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){var c=L.filter(function(x){return x.id===b.dataset.c})[0];sfx('tap');modal('<div class="tc '+c.r+'" style="width:150px;margin:0 auto 10px;font-size:15px"><div class="e" style="font-size:52px">'+c.e+'</div>'+esc(c.n)+'</div><div class="sm mut">'+RAR[c.r][0]+' · from '+(c.w==='code'?'⚡ Code Prodigy':'🌙 Shukr Quest')+'</div><p>'+esc(c.d)+'</p><button class="btn" data-x>Close</button>')}})}
+  app.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){var c=L.filter(function(x){return x.id===b.dataset.c})[0];sfx('tap');modal('<div class="tc '+c.r+'" style="width:150px;margin:0 auto 10px;font-size:15px"><div class="e" style="font-size:52px">'+c.e+'</div>'+esc(c.n)+'</div><div class="sm mut">'+RAR[c.r][0]+' · from '+(WORLDS[c.w].em+' '+WORLDS[c.w].name)+'</div><p>'+esc(c.d)+'</p><button class="btn" data-x>Close</button>')}})}
 
 /* ---------- me ---------- */
 function me(){var x=total(),l=lvlOf(x),days=[];for(var i=6;i>=0;i--)days.push(dk(-i));
   var h=hud()+'<div class="card" style="text-align:center"><div class="streakfire">🔥</div><h1>'+S.streak+'-day streak</h1><div class="sm mut">Best: '+S.best+' · Freezes: '+S.freeze+' 🧊</div><div class="week">'+days.map(function(d){var on=(d===dk(0)&&S.lastDay===d)||(d!==dk(0)&&S.streak>0&&dBetween(d,S.lastDay)>=0&&dBetween(d,S.lastDay)<S.streak);return '<div class="'+(on?'on':'')+(d===dk(0)?' td':'')+'">'+'MTWTFSS'[(new Date(d+'T12:00').getDay()+6)%7]+'</div>'}).join('')+'</div></div>';
-  h+='<div class="card"><h2>📊 Your stats</h2><div class="q"><div class="ic">⭐</div><div class="t">Total XP</div><b>'+x+'</b></div><div class="q"><div class="ic">⚡</div><div class="t">Code Prodigy XP</div><b>'+wxp('code')+'</b></div><div class="q"><div class="ic">🌙</div><div class="t">Shukr Quest XP</div><b>'+wxp('shukr')+'</b></div><div class="q"><div class="ic">⚔️</div><div class="t">Blitz best / Survival best</div><b>'+S.blitzBest+' / '+S.survBest+'</b></div><div class="q"><div class="ic">🏆</div><div class="t">League</div><b>'+TIERS[S.tier][1]+' '+TIERS[S.tier][0]+'</b></div></div>';
+  h+='<div class="card"><h2>📊 Your stats</h2><div class="q"><div class="ic">⭐</div><div class="t">Total XP</div><b>'+x+'</b></div><div class="q"><div class="ic">⚡</div><div class="t">Code Prodigy XP</div><b>'+wxp('code')+'</b></div><div class="q"><div class="ic">🌙</div><div class="t">Shukr Quest XP</div><b>'+wxp('shukr')+'</b></div><div class="q"><div class="ic">💞</div><div class="t">Husband Quest XP</div><b>'+wxp('husband')+'</b></div><div class="q"><div class="ic">⚔️</div><div class="t">Blitz best / Survival best</div><b>'+S.blitzBest+' / '+S.survBest+'</b></div><div class="q"><div class="ic">🏆</div><div class="t">League</div><b>'+TIERS[S.tier][1]+' '+TIERS[S.tier][0]+'</b></div></div>';
   h+='<div class="card"><h2>🛒 Shop</h2><div class="q"><div class="ic">🧊</div><div class="t">Streak freeze<br><span class="sm mut">Protects your streak for one missed day</span></div><button class="claim" id="fz" '+(S.gems<80?'disabled':'')+'>80 💎</button></div><div class="q"><div class="ic">🎁</div><div class="t">Mystery chest</div><button class="claim" id="ch" '+(S.gems<120?'disabled':'')+'>120 💎</button></div></div>';
   h+='<div class="card"><h2>⚙️ Settings</h2><div class="q"><div class="ic">🔊</div><div class="t">Sound & vibration</div><button class="claim" id="snd">'+(S.sound?'On':'Off')+'</button></div><div class="q"><div class="ic">☁️</div><div class="t">Cloud save<br><span class="sm mut">Sign in inside Code Prodigy → Profile</span></div></div><div class="sm mut" style="margin-top:8px">Learnify is free: no ads, no real money. Progress lives on this device.</div></div>';
   app.innerHTML=h;$('#fz').onclick=function(){if(S.gems<80)return;S.gems-=80;S.freeze++;save();sfx('coin');toast('🧊 Streak freeze ready');me()};$('#ch').onclick=function(){if(S.gems<120)return;S.gems-=120;S.chests++;save();openChest()};$('#snd').onclick=function(){S.sound=!S.sound;save();sfx('tap');me()};}
@@ -285,7 +288,7 @@ function me(){var x=total(),l=lvlOf(x),days=[];for(var i=6;i>=0;i--)days.push(dk
 /* ---------- boot ---------- */
 function showPending(){if(!pending.length)return;var p=pending.shift();sfx(p[0]==='💔'?'over':'lvl');if(p[0]!=='💔')confetti(120);modal('<div class="big">'+p[0]+'</div><h1>'+esc(p[1])+'</h1><p class="mut">'+esc(p[2])+'</p><button class="btn gold" data-x>OK</button>',showPending)}
 rollover();
-if(!S.seenWelcome){S.seenWelcome=true;S.chests+=1;S.lastLvl=lvlOf(total());save();modal('<div class="big">🚀</div><h1>Welcome to Learnify</h1><p>Two games, one brain-levelling adventure:<br>⚡ <b>Code Prodigy</b> + 🌙 <b>Shukr Quest</b></p><p class="sm mut">XP from both worlds powers your rank, weekly league and daily quests. Here is a free chest to start!</p><button class="btn gold" data-x>Let\'s go!</button>',function(){route();openChest()})}
+if(!S.seenWelcome){S.seenWelcome=true;S.chests+=1;S.lastLvl=lvlOf(total());save();modal('<div class="big">🚀</div><h1>Welcome to Learnify</h1><p>Three games, one levelling adventure:<br>⚡ <b>Code Prodigy</b> + 🌙 <b>Shukr Quest</b> + 💞 <b>Husband Quest</b></p><p class="sm mut">XP from every world powers your rank, weekly league and daily quests. Here is a free chest to start!</p><button class="btn gold" data-x>Let\'s go!</button>',function(){route();openChest()})}
 route();showPending();if(S.lastLvl)checkLevel(0);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!BZ&&!$('.modal'))route()});
 window.addEventListener('pageshow',function(e){if(e.persisted&&!BZ)route()});

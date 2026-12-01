@@ -18,10 +18,15 @@ for i, line in enumerate(l for l in (R / 'shukr/lessons/09-glossary.md').read_te
     n = len([c for c in cards if c['w'] == 'shukr'])
     r = 'l' if n % 23 == 11 else 'e2' if n % 7 == 3 else 'r' if n % 3 == 1 else 'c'
     cards.append({'id': 's-%d' % n, 'w': 'shukr', 'r': r, 'e': '🌙' if r == 'l' else EM[n % len(EM)], 'n': m.group(1)[:28], 'd': re.sub(r'`([^`]*)`', r'\1', m.group(2))[:160]})
+for w in course['husband']:
+    for i, l in enumerate(w['lessons']):
+        c = l['card'] or {}
+        r = 'l' if (i == len(w['lessons']) - 1 and w['title'] in ('The Best of You', 'Romance & Barakah')) else 'e2' if i == len(w['lessons']) - 1 else 'r' if i % 3 == 1 else 'c'
+        cards.append({'id': 'h-' + l['id'], 'w': 'husband', 'r': r, 'e': w['emoji'], 'n': l['title'][:28], 'd': (w['title'] + ': ' + (c.get('b') or '') + (' (' + c['src'] + ')' if c.get('src') else ''))[:200]})
 (R / 'cards.js').write_text('window.CARDS=' + json.dumps(cards, ensure_ascii=False) + ';\n')
 from collections import Counter
 print('cards', len(cards), Counter(c['r'] for c in cards))
-files = ['index.html', 'qbank.js', 'cards.js', 'manifest.webmanifest', 'shukr/index.html'] + [str(p.relative_to(R)) for p in sorted((R / 'code').rglob('*')) if p.is_file() and p.suffix in ('.js', '.css', '.html')]
+files = ['index.html', 'qbank.js', 'cards.js', 'manifest.webmanifest', 'shukr/index.html'] + [str(p.relative_to(R)) for p in sorted((R / 'husband').rglob('*')) if p.is_file() and p.suffix in ('.js', '.css', '.html')] + [str(p.relative_to(R)) for p in sorted((R / 'code').rglob('*')) if p.is_file() and p.suffix in ('.js', '.css', '.html')]
 h = hashlib.sha256(b''.join((R / f).read_bytes() for f in files)).hexdigest()[:10]
 (R / 'sw.js').write_text((R / 'tools/sw.template.js').read_text().replace('__VERSION__', h))
 print('sw version', h)
