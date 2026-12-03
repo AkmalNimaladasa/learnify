@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lanka Market — buy, sell, freelance</title>
+<meta name="description" content="Lanka Market: a gamified marketplace world in Learnify. Buy and sell goods, freelance, haggle, spin, run your stall and build wealth.">
+<meta name="theme-color" content="#0b1d33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lanka Market">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/fredoka@5/index.css">
+<style>
+:root{--bg:#0b1d33;--card:#17386a;--card2:#1d4585;--line:#071427;--tx:#fff;--mut:#a9c0e3;--gold:#ffc800;--gold2:#d99a00;--g:#2ecc71;--g2:#1f9a53;--b:#1cb0f6;--b2:#1189c2;--p:#b66cff;--p2:#7d3fd0;--r:#ff5a6a;--o:#ff9600;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+input,textarea{user-select:text;-webkit-user-select:text}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Fredoka Variable",Fredoka,system-ui,sans-serif;overscroll-behavior-y:none}
+body{min-height:100vh;background:radial-gradient(900px 520px at 5% -10%,#2a6fd0 0,transparent 60%),radial-gradient(800px 460px at 110% 15%,#d9a40044 0,transparent 60%),radial-gradient(700px 500px at 50% 120%,#0f9f6e44 0,transparent 60%),var(--bg);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer}
+#bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#bg i{position:absolute;font-style:normal;opacity:.09;font-size:34px;animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(360deg)}}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(6px + env(safe-area-inset-top,0px)) 14px calc(104px + var(--safe))}
+.enter>*{animation:rise .45s cubic-bezier(.2,.9,.3,1.2) both}
+.enter>*:nth-child(2){animation-delay:.05s}.enter>*:nth-child(3){animation-delay:.1s}.enter>*:nth-child(4){animation-delay:.15s}.enter>*:nth-child(5){animation-delay:.2s}.enter>*:nth-child(n+6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
+/* HUD */
+.hud{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:8;padding:8px 0 10px;background:linear-gradient(var(--bg) 80%,transparent)}
+.ring{--p:0;width:50px;height:50px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),#08142a 0);display:grid;place-items:center;flex:none;box-shadow:0 3px 0 var(--line)}
+.ring b{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:18px;border:2px solid var(--line)}
+.hud .who{flex:1;min-width:0;line-height:1.1}.hud .who small{color:var(--mut);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:flex;align-items:center;gap:5px;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:4px 11px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 var(--line)}
+.pill.bump{animation:bump .35s}@keyframes bump{40%{transform:scale(1.25);background:var(--gold);color:#3a2600}}
+.snd{background:var(--card);border:3px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:17px;box-shadow:0 3px 0 var(--line)}
+/* buttons */
+.btn{display:block;width:100%;padding:14px;border-radius:18px;font-weight:700;font-size:18px;background:var(--g);border:3px solid var(--line);box-shadow:0 6px 0 var(--g2),inset 0 3px 0 #ffffff55;text-shadow:0 2px 0 #0004;transition:transform .08s,box-shadow .08s;position:relative;overflow:hidden}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--g2)}
+.btn.gold{background:var(--gold);color:#3a2600;box-shadow:0 6px 0 var(--gold2),inset 0 3px 0 #fff7;text-shadow:none}
+.btn.blue{background:var(--b);box-shadow:0 6px 0 var(--b2),inset 0 3px 0 #ffffff55}
+.btn.pur{background:var(--p);box-shadow:0 6px 0 var(--p2),inset 0 3px 0 #ffffff55}
+.btn.dim{background:#2e4f86;box-shadow:0 6px 0 #1a2f50;color:var(--mut);text-shadow:none}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:14px;border-radius:13px;box-shadow:0 4px 0 var(--g2)}
+.btn.sm.gold{box-shadow:0 4px 0 var(--gold2)}.btn.sm.dim{box-shadow:0 4px 0 #1a2f50}
+.btn:disabled{opacity:.45;filter:grayscale(.5)}
+.btn.glow{animation:glow 1.4s infinite}.btn.glow::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff9,transparent);animation:shine 2.2s infinite}
+@keyframes glow{50%{box-shadow:0 6px 0 var(--gold2),0 0 28px #ffd84d}}@keyframes shine{to{left:130%}}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px;margin:12px 0;box-shadow:0 6px 0 #071427aa}
+h1{font-size:26px;margin:6px 0 2px;line-height:1.1}h2{font-size:19px;margin:0 0 8px}h3{margin:0;font-size:16px}
+.mut{color:var(--mut)}.sm{font-size:13px}.row{display:flex;align-items:center;gap:10px}.sb{justify-content:space-between}
+.hero{background:linear-gradient(135deg,#0f9f6e,#1b5fc4 55%,#c98d00);border:3px solid var(--line);border-radius:24px;padding:16px;margin:8px 0;position:relative;overflow:hidden;box-shadow:0 6px 0 #071427aa}
+.hero::after{content:"🏝️";position:absolute;right:-6px;bottom:-14px;font-size:92px;opacity:.28;transform:rotate(-12deg)}
+.hero b.big{font-size:34px;display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:var(--card);border:3px solid var(--line);border-radius:20px;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-shadow:0 5px 0 #071427aa;width:100%;position:relative;transition:transform .1s}
+.item:active{transform:translateY(4px);box-shadow:0 1px 0 #071427aa}
+.thumb{height:92px;display:grid;place-items:center;font-size:48px;background:linear-gradient(160deg,var(--c1,#1c8fd6),var(--c2,#1d4fa0));position:relative}
+.thumb span{filter:drop-shadow(0 5px 0 #0004);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px) rotate(4deg)}}
+.item .bd{padding:8px 10px 10px}.item .t{font-size:14px;font-weight:600;line-height:1.2;min-height:34px}
+.price{color:var(--gold);font-weight:700;font-size:17px}.price s{color:var(--mut);font-size:13px;margin-left:4px}
+.ribbon{z-index:2;position:absolute;top:8px;left:-4px;background:var(--r);color:#fff;font-size:11px;font-weight:700;padding:2px 10px 2px 8px;border-radius:0 8px 8px 0;box-shadow:0 2px 0 #0005}
+.ribbon.hot{background:var(--o)}
+.seg{display:flex;gap:6px;background:#08142a;border-radius:18px;padding:5px;margin:8px 0}
+.seg button{flex:1;padding:10px;border-radius:14px;background:none;font-weight:700;color:var(--mut);font-size:16px}.seg button.on{background:var(--gold);color:#3a2600;box-shadow:0 3px 0 var(--gold2)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:#0b1d33;border:2px solid #2e4f86;border-radius:999px;padding:6px 13px;font-size:14px;color:var(--mut);font-weight:600}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+input,select,textarea{width:100%;background:#0b1d33;border:3px solid #2e4f86;border-radius:14px;padding:11px 12px;font-size:16px;margin:4px 0 10px;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--b)}
+label{font-size:13px;color:var(--mut);font-weight:600}
+.tag{display:inline-block;background:#0b1d33;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;color:var(--mut)}
+.tag.ok{background:#1f9a5333;color:var(--g)}.tag.wait{background:#ffc80026;color:var(--gold)}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:center;background:#071427f5;border-top:3px solid var(--line);padding:6px 4px calc(6px + var(--safe))}
+.tabs button{flex:1;max-width:104px;background:none;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600;color:var(--mut);padding:4px 0;border-radius:14px;position:relative}
+.tabs button span{font-size:25px;line-height:1.15;filter:grayscale(.7);transition:transform .2s}.tabs button.on{color:#fff;background:#ffffff14}.tabs button.on span{filter:none;transform:translateY(-3px) scale(1.2)}
+.tabs .dot{position:absolute;top:2px;right:22%;width:12px;height:12px;border-radius:50%;background:var(--r);border:2px solid var(--line);animation:bump 1s infinite}
+.back{background:none;color:var(--mut);font-size:15px;padding:4px 0;font-weight:700}
+.tx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:2px dashed #ffffff18;font-size:15px}.tx:last-child{border:0}
+.pos{color:var(--g)}.neg{color:var(--r)}
+.bar{height:12px;background:#08142a;border-radius:8px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--o));border-radius:8px;transition:width .6s}
+.note{font-size:12.5px;color:var(--mut);background:#071427aa;border-radius:14px;padding:9px 11px;margin:10px 0}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0}
+.day{background:#0b1d33;border:2px solid #2e4f86;border-radius:12px;text-align:center;padding:6px 0;font-size:11px;color:var(--mut)}.day b{display:block;font-size:19px}.day.done{background:#1f9a5333;border-color:var(--g)}.day.now{border-color:var(--gold);background:#ffc80022;animation:bump 1.4s infinite}
+.stall{text-align:center;padding:6px 0}.stall .big{font-size:84px;line-height:1;display:inline-block;transition:transform .08s;filter:drop-shadow(0 8px 0 #0005)}.stall .big:active,.stall .big.tap{transform:scale(.88) rotate(-4deg)}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bdg{aspect-ratio:1;border-radius:16px;background:linear-gradient(160deg,#ffc800,#ff7a00);display:grid;place-items:center;font-size:30px;border:3px solid var(--line);box-shadow:0 3px 0 #071427aa;position:relative}.bdg.lock{background:#12274a;filter:grayscale(1);opacity:.55}
+.steps{display:flex;align-items:center;gap:4px;margin:10px 0 2px;font-size:12px;color:var(--mut)}.steps i{flex:1;height:6px;border-radius:4px;background:#08142a}.steps i.on{background:var(--g)}
+/* overlay + fx */
+.ov{position:fixed;inset:0;z-index:50;background:#030a15d9;display:grid;place-items:center;padding:18px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.mdl{background:linear-gradient(180deg,#1d4585,#122f5c);border:4px solid var(--line);border-radius:28px;padding:18px;width:100%;max-width:400px;text-align:center;box-shadow:0 10px 0 #071427;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.mdl .em{font-size:64px;display:block;animation:float 2s ease-in-out infinite}
+.wheelbox{position:relative;width:260px;height:260px;margin:10px auto 14px}
+.wheel{position:absolute;inset:0;border-radius:50%;border:6px solid var(--gold);box-shadow:0 0 0 4px var(--line),0 8px 0 4px var(--line);transition:transform 4.2s cubic-bezier(.12,.7,.1,1)}
+.wheel span{position:absolute;left:50%;top:50%;width:80px;margin-left:-40px;margin-top:-10px;text-align:center;font-weight:700;font-size:13px;line-height:1;text-shadow:0 2px 0 #0007}
+.ptr{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:34px;z-index:2;filter:drop-shadow(0 3px 0 #0006)}
+.hub{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--gold);border:4px solid var(--line);z-index:1;display:grid;place-items:center;font-size:20px}
+.hag{position:relative;height:54px;border-radius:16px;overflow:hidden;border:4px solid var(--line);margin:16px 0;background:linear-gradient(90deg,#ff5a6a 0,#ff9600 26%,#ffd84d 38%,#2ecc71 44%,#ffc800 49%,#ffc800 51%,#2ecc71 56%,#ffd84d 62%,#ff9600 74%,#ff5a6a 100%)}
+.hag i{position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;background:#fff;border-radius:6px;box-shadow:0 0 0 3px var(--line)}
+.fx{position:fixed;z-index:70;pointer-events:none;font-size:26px;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.5);opacity:0}}
+.ft{position:fixed;z-index:71;pointer-events:none;font-weight:700;font-size:22px;text-shadow:0 2px 0 #000a;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.cf{position:fixed;top:-20px;z-index:72;width:10px;height:14px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe));transform:translateX(-50%);background:var(--gold);color:#3a2600;font-weight:700;padding:10px 18px;border-radius:999px;border:3px solid var(--line);z-index:60;animation:pop .3s;max-width:92vw;text-align:center;box-shadow:0 5px 0 var(--gold2)}
+#lfy-home{position:fixed;left:0;bottom:calc(92px + var(--safe));z-index:40;opacity:.92;background:var(--gold);color:#3a2600;border:3px solid var(--line);border-left:0;border-radius:0 14px 14px 0;padding:6px 10px;font-weight:700;font-size:14px;text-decoration:none}
+.shake{animation:shake .5s}@keyframes shake{25%{transform:translateX(-5px) rotate(-3deg)}75%{transform:translateX(5px) rotate(3deg)}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<a href="../" id="lfy-home" aria-label="Back to Learnify">🏠 Hub</a>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+/* ================= helpers ================= */
+const KEY='lankamarket.v1';
+const $=(s,r)=>(r||document).querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'Rs '+Math.round(n).toLocaleString('en-US');
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>((h=Math.imul(h^h>>>16,2246822507),h=Math.imul(h^h>>>13,3266489909),(h^=h>>>16)>>>0)/4294967296)}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const dkOf=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const today=()=>dkOf(new Date()),yest=()=>dkOf(new Date(Date.now()-864e5));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+
+/* ================= catalogue ================= */
+const CATS={'Tea & Spices':'🍵','Handloom & Batik':'🧵','Food & Farm':'🥥','Gems & Jewellery':'💎','Electronics':'📱','Home & Garden':'🪴','Web & Apps':'💻','Design':'🎨','Writing & Translation':'✍️','Tutoring':'🎓','Data & AI':'📊','Video & Audio':'🎬'};
+const GOODS=Object.keys(CATS).slice(0,6),GIGS=Object.keys(CATS).slice(6);
+const SEED=[
+ ['good','Tea & Spices','Ceylon FBOP tea, 500g','☕',1450,'Nuwara Eliya','Hand-picked high-grown leaf, sealed bag.','Ruwan T.'],
+ ['good','Tea & Spices','Cinnamon quills (true Ceylon), 250g','🌿',1900,'Galle','Alba grade quills, packed fresh.','Nimali S.'],
+ ['good','Tea & Spices','Pepper & cardamom gift box','🧂',2800,'Matale','Spice garden gift set.','Matale Spice Co.'],
+ ['good','Handloom & Batik','Handloom sarong, cotton','🧵',3200,'Colombo','Woven by a Kurunegala co-op.','Kamala D.'],
+ ['good','Handloom & Batik','Batik wall hanging','🎨',6500,'Kandy','Hand-dyed, 60x90cm.','Batik Lanka'],
+ ['good','Food & Farm','King coconut, box of 12','🥥',1800,'Kurunegala','Farm direct, delivered in Colombo.','Sunil F.'],
+ ['good','Food & Farm','Red rice 5kg','🌾',1250,'Anuradhapura','Unpolished heirloom rice.','Farmer Co-op'],
+ ['good','Food & Farm','Kithul treacle 750ml','🍯',1600,'Ratnapura','Pure palm treacle.','Hema P.'],
+ ['good','Gems & Jewellery','Blue sapphire pendant (certified)','💎',48000,'Ratnapura','Lab certificate included.','Ratnapura Gems'],
+ ['good','Gems & Jewellery','Moonstone ring, silver','💍',9500,'Beruwala','Handcrafted setting.','Fazil M.'],
+ ['good','Electronics','Refurbished smartphone, 64GB','📱',32000,'Colombo','6-month shop warranty.','Mobile Hub'],
+ ['good','Electronics','Solar lantern & USB charger','🔦',4200,'Jaffna','Rain-proof, 12h light.','Thanu R.'],
+ ['good','Home & Garden','Hand-carved teak stool','🪑',7800,'Kandy','Seasoned teak.','Carver Lanka'],
+ ['good','Home & Garden','Coir doormat & planter set','🪴',2100,'Negombo','Eco coir, set of 3.','Coir Works'],
+ ['gig','Web & Apps','I will build your business website','💻',22000,'Remote','Mobile-friendly, 5 pages, Sinhala/Tamil/English.','Dilan W.'],
+ ['gig','Web & Apps','Mobile app MVP (Flutter/React Native)','📲',85000,'Remote','4-week build with weekly demos.','Ishara K.'],
+ ['gig','Design','Logo + brand kit','🎨',9000,'Remote','3 concepts, 2 revisions.','Sajini A.'],
+ ['gig','Design','Product photo editing (10 images)','📷',3500,'Remote','Background removal, colour grade.','Pasan L.'],
+ ['gig','Writing & Translation','Sinhala ⇄ English translation, per 1000 words','✍️',2500,'Remote','Native-level, 24h turnaround.','Chamari J.'],
+ ['gig','Writing & Translation','Tamil ⇄ English translation, per 1000 words','🈯',2500,'Remote','Documents, web, subtitles.','Kavitha N.'],
+ ['gig','Tutoring','O/L & A/L Maths online lessons (1h)','📐',1800,'Remote','Past-paper focused.','Mr. Fernando'],
+ ['gig','Tutoring','Spoken English for adults (1h)','🗣️',1500,'Remote','Conversation practice.','Anushka R.'],
+ ['gig','Data & AI','Data cleaning + dashboard','📊',15000,'Remote','Excel/Python to clean, chart and report.','Rizwan H.'],
+ ['gig','Data & AI','Customer-support chatbot setup','🤖',30000,'Remote','Trained on your FAQs.','Dev Studio'],
+ ['gig','Video & Audio','Short-form video edit (60s)','🎬',4000,'Remote','Captions in Sinhala/English.','Tharindu G.'],
+ ['gig','Video & Audio','Voice-over, Sinhala or English','🎙️',3000,'Remote','Clean audio, 48h.','Sanduni V.']
+];
+const PAL=[['#1c8fd6','#1d4fa0'],['#a447e0','#5a1f9a'],['#16a37f','#0b5a6b'],['#e0457b','#7b2fc4'],['#ff9600','#c24a00'],['#4b5ba8','#2d356e'],['#2ecc71','#0b7a4a']];
+const SEEDL=SEED.map((s,i)=>{const r=rng('s'+i);return{id:'seed'+i,type:s[0],cat:s[1],title:s[2],em:s[3],price:s[4],city:s[5],desc:s[6],seller:s[7],rating:+(4+r()*0.9).toFixed(1),sold:Math.floor(5+r()*180),seed:true}});
+
+/* ================= state ================= */
+const DAILY=[300,500,800,1200,1800,2500,5000];
+const D=()=>({xp:0,wallet:25000,me:'',city:'Colombo',mine:[],orders:[],ledger:[],saved:[],firstSale:false,sales:0,earned:0,spent:0,lastSim:0,
+  streak:0,lastDay:'',claimedDay:'',spinDay:'',spins:0,stall:{lvl:1,last:Date.now(),taps:0},q:{day:'',p:{},c:{}},badges:{},haggle:{},sound:true,lvlSeen:1,perfect:0,welcome:false});
+const S=(()=>{const d=D();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object'){for(const k in d)if(!(k in s))s[k]=d[k];return s}}catch(e){}return d})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ALL=()=>SEEDL.concat(S.mine);
+const byId=id=>ALL().find(l=>l.id===id);
+const lvlOf=x=>Math.floor(Math.sqrt(x/40))+1,lvXp=l=>40*(l-1)*(l-1);
+const RANKS=[[1,'Street Vendor 🛒'],[3,'Shopkeeper 🏪'],[5,'Trader 📦'],[8,'Merchant 🧭'],[12,'Exporter 🚢'],[17,'Tycoon 🏙️'],[24,'Dubai-level Mogul 🌆']];
+const rankOf=l=>RANKS.filter(r=>l>=r[0]).pop()[1];
+const netWorth=()=>S.wallet+S.orders.filter(o=>o.role==='buy'&&o.status==='escrow').reduce((a,o)=>a+o.amount,0);
+
+/* ---- flash deals (rotate every hour) ---- */
+const hourIdx=()=>Math.floor(Date.now()/36e5);
+function flashIds(){const r=rng('f'+hourIdx()),pool=SEEDL.map(l=>l.id),out=[];while(out.length<4){out.push(pool.splice(r()*pool.length|0,1)[0])}return out}
+const isFlash=l=>l.seed&&flashIds().includes(l.id);
+const haggleOff=l=>{const h=S.haggle[l.id];return h&&h.day===today()?h.pct:0};
+const priceOf=l=>Math.round(l.price*(isFlash(l)?0.7:1)*(1-haggleOff(l)/100));
+
+/* ================= sound, haptics, fx ================= */
+let AC=null;
+function tone(f,d,type,v,delay){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={tap:()=>tone(520,.07,'triangle'),coin:()=>{tone(988,.08,'square',.07);tone(1319,.18,'square',.07,.07)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.12,i*.08)),big:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.28,'triangle',.13,i*.09)),no:()=>tone(180,.25,'sawtooth',.08),tick:()=>tone(1200,.03,'square',.04),ding:()=>{tone(1046,.15,'sine',.12);tone(1568,.3,'sine',.1,.12)}};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+let PT={x:innerWidth/2,y:innerHeight/2};
+addEventListener('pointerdown',e=>{PT={x:e.clientX,y:e.clientY}},{passive:true});
+function fx(emojis,n,x,y){x=x==null?PT.x:x;y=y==null?PT.y:y;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='fx';s.textContent=emojis[i%emojis.length];const a=Math.random()*Math.PI*2,d=50+Math.random()*90;s.style.cssText+=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-40}px;--rot:${Math.random()*360-180}deg`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+function ftext(t,color,x,y){const s=document.createElement('div');s.className='ft';s.textContent=t;s.style.cssText=`left:${(x==null?PT.x:x)-30}px;top:${(y==null?PT.y:y)-30}px;color:${color||'#ffc800'}`;document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}
+function confetti(n){const C=['#ffc800','#ff5a6a','#2ecc71','#1cb0f6','#b66cff','#ff9600'];for(let i=0;i<(n||60);i++){const s=document.createElement('i');s.className='cf';s.style.cssText=`left:${Math.random()*100}vw;background:${C[i%6]};animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.4}s;border-radius:${Math.random()>.5?'50%':'2px'}`;document.body.appendChild(s);setTimeout(()=>s.remove(),3800)}}
+function toast(m){const o=$('.toast');if(o)o.remove();const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+(function(){const bg=$('#bg'),E=['🪙','🍵','🧵','💎','🥥','💻','📦','⭐','🌴','🚢'];for(let i=0;i<14;i++){const e=document.createElement('i');e.textContent=E[i%E.length];e.style.cssText=`left:${Math.random()*100}%;animation-duration:${22+Math.random()*26}s;animation-delay:${-Math.random()*40}s;font-size:${24+Math.random()*26}px`;bg.appendChild(e)}})();
+
+/* ================= economy primitives ================= */
+function setHud(){const c=$('#coins');if(c){c.textContent=rs(S.wallet);const p=c.parentNode;p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}const x=$('#xpv');if(x)x.textContent=S.xp;const r=$('.ring');if(r){const l=lvlOf(S.xp);r.style.setProperty('--p',Math.round((S.xp-lvXp(l))/(lvXp(l+1)-lvXp(l))*100));r.firstChild.textContent=l}}
+function coins(n,t){S.wallet+=n;if(t)log(t,n);setHud()}
+function log(t,a){S.ledger.unshift({t,a,d:Date.now()});S.ledger=S.ledger.slice(0,60)}
+function xp(n){S.xp+=n;const l=lvlOf(S.xp);setHud();if(l>S.lvlSeen){S.lvlSeen=l;const bonus=300*l;S.wallet+=bonus;log('Level-up bonus',bonus);save();confetti(90);SFX.big();buzz([60,40,60]);modal(`<span class="em">🎉</span><h1>Level ${l}!</h1><div class="mut">${rankOf(l)}</div><div class="price" style="font-size:26px;margin:10px 0">+${rs(bonus)}</div><button class="btn gold" data-a="close">Awesome!</button>`)}}
+function track(k,n){if(S.q.day!==today()){S.q={day:today(),p:{},c:{}}}S.q.p[k]=(S.q.p[k]||0)+(n||1)}
+const BADGES=[['first_buy','🛒','First purchase',()=>S.orders.some(o=>o.role==='buy')],['first_sale','💸','First sale',()=>S.firstSale],['sales5','🏅','5 sales',()=>S.sales>=5],['post3','🏷️','3 listings',()=>S.mine.length>=3],['perfect','🎯','Perfect haggle',()=>S.perfect>0],['streak3','🔥','3-day streak',()=>S.streak>=3],['streak7','🌋','7-day streak',()=>S.streak>=7],['spin','🎡','Spun the wheel',()=>S.spins>0],['stall5','🏬','Stall level 5',()=>S.stall.lvl>=5],['earn','🚢','Earn Rs 100k',()=>S.earned>=100000],['lvl5','⭐','Level 5',()=>lvlOf(S.xp)>=5],['rate','⭐','Left a rating',()=>S.orders.some(o=>o.rated)]];
+function checkBadges(){let got=0;BADGES.forEach(b=>{if(!S.badges[b[0]]&&b[3]()){S.badges[b[0]]=Date.now();got++;S.wallet+=250;S.xp+=30;log('Badge: '+b[2],250);setTimeout(()=>{confetti(50);SFX.win();toast(`${b[1]} Badge: ${b[2]}  +Rs 250 +30 XP`)},500)}});if(got){save();setHud()}}
+
+/* ================= quests / streak ================= */
+const QPOOL=[{id:'buy',ic:'🛒',t:'Buy something',n:1,c:300,x:15},{id:'post',ic:'🏷️',t:'Post a listing',n:1,c:400,x:20},{id:'haggle',ic:'🤝',t:'Win a haggle',n:1,c:350,x:20},{id:'collect',ic:'🏪',t:'Collect stall income',n:1,c:250,x:10},{id:'spin',ic:'🎡',t:'Spin the wheel',n:1,c:300,x:10},{id:'taps',ic:'👆',t:'Hustle 40 times',n:40,c:300,x:15},{id:'rate',ic:'⭐',t:'Rate a seller',n:1,c:300,x:15},{id:'deliver',ic:'🚚',t:'Deliver a customer order',n:1,c:500,x:25}];
+function todaysQuests(){const r=rng('q'+today()),p=QPOOL.slice(),o=[];while(o.length<3)o.push(p.splice(r()*p.length|0,1)[0]);return o}
+function dailyInit(){
+  const t=today();
+  if(S.lastDay!==t){S.streak=S.lastDay===yest()?S.streak+1:1;S.lastDay=t;S.claimedDay='';save()}
+  if(S.q.day!==t){S.q={day:t,p:{},c:{}};save()}
+}
+
+/* ================= stall (idle income) ================= */
+const stallRate=l=>Math.round(5*Math.pow(l,1.7)),stallCap=l=>stallRate(l)*360,stallUp=l=>Math.round(500*Math.pow(1.9,l-1));
+const stallEm=l=>l>=16?'🌆':l>=12?'🏙️':l>=8?'🏢':l>=5?'🏬':l>=3?'🏪':'🛒';
+const stallPend=()=>Math.min(stallCap(S.stall.lvl),stallRate(S.stall.lvl)*(Date.now()-S.stall.last)/6e4);
+let combo=0,lastTap=0;
+function hustle(){
+  const t=Date.now();combo=t-lastTap<650?combo+1:1;lastTap=t;
+  const lim=(S.q.p.taps||0)>=500;if(lim){toast('😴 Your stall needs rest. Come back tomorrow!');return}
+  const m=Math.min(5,1+Math.floor(combo/10)),g=S.stall.lvl*2*m;
+  S.wallet+=g;S.stall.taps++;track('taps');setHud();SFX.coin();buzz(8);fx(['🪙'],2);ftext('+'+g+(m>1?' x'+m:''),m>1?'#ff9600':'#ffc800');
+  const b=$('#stallbtn');if(b){b.classList.add('tap');setTimeout(()=>b.classList.remove('tap'),80)}
+  if(S.stall.taps%10===0)save();
+}
+
+/* ================= simulated demand ================= */
+function simulate(){
+  const now=Date.now();if(now-S.lastSim<45000)return 0;S.lastSim=now;let n=0;
+  S.mine.forEach(l=>{if((l.sim||0)>=3)return;const r=rng(l.id+Math.floor(now/60000)+S.sales);
+    const open=S.orders.some(o=>o.role==='sell'&&o.lid===l.id&&o.status==='escrow');
+    if(!open&&r()<.55){l.sim=(l.sim||0)+1;n++;S.orders.unshift({id:uid(),lid:l.id,title:l.title,em:l.em,amount:l.price,role:'sell',status:'escrow',sim:true,d:now})}});
+  save();return n;
+}
+
+/* ================= views ================= */
+const V={tab:'home',kind:'good',cat:'All',q:'',sort:'pop',view:null,enter:true};
+const app=$('#app');
+const art=l=>PAL[(l.id.length*3+l.title.length)%PAL.length];
+function hud(){const l=lvlOf(S.xp),p=Math.round((S.xp-lvXp(l))/(lvXp(l+1)-lvXp(l))*100);return `<div class="hud"><div class="ring" style="--p:${p}"><b>${l}</b></div><div class="who"><b>${esc(S.me||'Trader')}</b><small>${rankOf(l)} · <span id="xpv">${S.xp}</span> XP</small></div><div class="pill">🔥 ${S.streak}</div><div class="pill">🪙 <span id="coins">${rs(S.wallet)}</span></div><button class="snd" data-a="snd">${S.sound?'🔊':'🔇'}</button></div>`}
+function card(l){const p=art(l),fl=isFlash(l),pr=priceOf(l);return `<button class="item" data-a="open" data-v="${esc(l.id)}">${fl?'<div class="ribbon">⚡ -30%</div>':l.sold>120?'<div class="ribbon hot">🔥 Hot</div>':''}<div class="thumb" style="--c1:${p[0]};--c2:${p[1]}"><span>${esc(l.em)}</span></div><div class="bd"><div class="t">${esc(l.title)}</div><div class="price">${rs(pr)}${pr!==l.price?`<s>${rs(l.price)}</s>`:''}</div><div class="sm mut">⭐ ${l.rating||'new'} · ${esc(l.city)}</div></div></button>`}
+
+function home(){
+  const t=today(),qs=todaysQuests(),idx=(S.streak-1)%7,canDaily=S.claimedDay!==t,canSpin=S.spinDay!==t;
+  const pend=Math.floor(stallPend()),cap=stallCap(S.stall.lvl),fl=SEEDL.filter(isFlash);
+  let h=hud()+`<div class="enter">`;
+  h+=`<div class="hero"><div class="sm">Net worth · practice money</div><b class="big" id="nw">${rs(netWorth())}</b><div class="sm">${rankOf(lvlOf(S.xp))} · ${S.sales} sale${S.sales===1?'':'s'} · streak 🔥${S.streak}</div></div>`;
+  h+=`<div class="card"><div class="row sb"><h2 style="margin:0">🎁 Daily reward</h2><span class="sm mut">Day ${idx+1}/7</span></div><div class="days">${DAILY.map((c,i)=>`<div class="day ${i<idx||(i===idx&&!canDaily)?'done':i===idx?'now':''}"><span>D${i+1}</span><b>${i<idx||(i===idx&&!canDaily)?'✅':i===6?'🎁':'🪙'}</b>${c>=1000?c/1000+'k':c}</div>`).join('')}</div><button class="btn gold ${canDaily?'glow':''}" data-a="daily" ${canDaily?'':'disabled'}>${canDaily?'Claim '+rs(DAILY[idx])+' + 10 XP':'Come back tomorrow ✨'}</button></div>`;
+  h+=`<div class="card"><div class="row"><div style="font-size:46px">🎡</div><div style="flex:1"><h2 style="margin:0">Lucky wheel</h2><div class="sm mut">${canSpin?'One free spin every day':'Next free spin tomorrow'}</div></div><button class="btn sm ${canSpin?'pur glow':'dim'}" style="width:auto" data-a="spin" ${canSpin?'':'disabled'}>Spin!</button></div></div>`;
+  h+=`<div class="card stall"><div class="row sb"><h2 style="margin:0">${stallEm(S.stall.lvl)} My stall · Lv ${S.stall.lvl}</h2><span class="tag">${rs(stallRate(S.stall.lvl))}/min</span></div><div class="sm mut" style="margin:4px 0">Tap to hustle! Combos multiply your coins.</div><button class="big" id="stallbtn" data-a="hustle" style="background:none">${stallEm(S.stall.lvl)}</button><div class="bar"><i id="stallbar" style="width:${Math.round(pend/cap*100)}%"></i></div><div class="sm mut" style="margin:4px 0 10px"><span id="pend">${rs(pend)}</span> waiting · stores up to ${rs(cap)}</div><div class="row"><button class="btn sm" style="flex:1" data-a="collect">🪙 Collect</button><button class="btn sm gold" style="flex:1" data-a="upgrade" ${S.wallet>=stallUp(S.stall.lvl)?'':'disabled'}>⬆️ Upgrade ${rs(stallUp(S.stall.lvl))}</button></div></div>`;
+  h+=`<div class="card"><h2>🎯 Today's quests</h2>${qs.map(q=>{const p=Math.min(q.n,S.q.p[q.id]||0),done=p>=q.n,cl=S.q.c[q.id];return `<div class="tx"><div style="font-size:26px">${q.ic}</div><div style="flex:1"><div>${q.t}</div><div class="bar" style="height:8px"><i style="width:${p/q.n*100}%"></i></div><span class="sm mut">${p}/${q.n} · 🪙${q.c} · ⭐${q.x}</span></div><button class="btn sm ${done&&!cl?'gold':'dim'}" data-a="quest" data-v="${q.id}" ${done&&!cl?'':'disabled'}>${cl?'✓':'Claim'}</button></div>`}).join('')}</div>`;
+  h+=`<div class="card"><div class="row sb"><h2 style="margin:0">⚡ Flash deals</h2><span class="tag" id="ftimer"></span></div><div class="sm mut" style="margin-bottom:8px">30% off, rotates every hour.</div><div class="grid">${fl.slice(0,2).map(card).join('')}</div><button class="btn blue" style="margin-top:12px" data-a="tab" data-v="shop">See all deals ▶</button></div>`;
+  return h+'</div>';
+}
+
+function shop(){
+  const cats=['All'].concat(V.kind==='good'?GOODS:GIGS);
+  const list=ALL().filter(l=>l.type===V.kind&&(V.cat==='All'||l.cat===V.cat)&&(!V.q||(l.title+' '+l.desc+' '+l.cat).toLowerCase().includes(V.q.toLowerCase())));
+  list.sort((a,b)=>V.sort==='lo'?priceOf(a)-priceOf(b):V.sort==='hi'?priceOf(b)-priceOf(a):(b.sold||0)-(a.sold||0));
+  return hud()+`<div class="${V.enter?'enter':''}"><h1>${V.kind==='good'?'🛍️ Local goods':'💼 Sri Lankan talent'}</h1><div class="mut sm">Pay into escrow. Sellers get paid when you confirm. Haggle for discounts!</div><div class="seg"><button class="${V.kind==='good'?'on':''}" data-a="kind" data-v="good">🛍️ Goods</button><button class="${V.kind==='gig'?'on':''}" data-a="kind" data-v="gig">💼 Freelance</button></div><input id="q" placeholder="🔎 Search tea, logo, translation…" value="${esc(V.q)}"><div class="chips">${cats.map(c=>`<button class="chip ${V.cat===c?'on':''}" data-a="cat" data-v="${esc(c)}">${CATS[c]||'✨'} ${esc(c)}</button>`).join('')}</div><div class="row sb" style="margin-bottom:8px"><span class="sm mut">${list.length} listing${list.length===1?'':'s'}</span><select id="sort" style="width:auto;margin:0;padding:6px 10px"><option value="pop"${V.sort==='pop'?' selected':''}>🔥 Popular</option><option value="lo"${V.sort==='lo'?' selected':''}>Price ↑</option><option value="hi"${V.sort==='hi'?' selected':''}>Price ↓</option></select></div>${list.length?`<div class="grid">${list.map(card).join('')}</div>`:'<div class="card mut">Nothing here yet. List it in the Sell tab!</div>'}</div>`;
+}
+
+function detail(){
+  const l=byId(V.view);if(!l){V.view=null;return shop()}
+  const own=!l.seed,pr=priceOf(l),p=art(l),can=S.wallet>=pr&&!own,off=haggleOff(l),tried=S.haggle[l.id]&&S.haggle[l.id].day===today();
+  let h=hud()+`<div class="enter"><button class="back" data-a="back">← Back</button><div class="card" style="padding:0;overflow:hidden"><div class="thumb" style="height:170px;font-size:92px;--c1:${p[0]};--c2:${p[1]}"><span>${esc(l.em)}</span></div><div style="padding:14px"><span class="tag">${CATS[l.cat]||''} ${esc(l.cat)}</span> <span class="tag">${l.type==='gig'?'Freelance':'Goods'}</span>${isFlash(l)?' <span class="tag" style="color:var(--r)">⚡ Flash -30%</span>':''}<h1>${esc(l.title)}</h1><div class="price" style="font-size:28px">${rs(pr)}${pr!==l.price?`<s>${rs(l.price)}</s>`:''}</div>${off?`<div class="tag ok">🤝 Haggled ${off}% off</div>`:''}<div class="sm mut" style="margin:6px 0">by <b>${esc(l.seller||S.me||'You')}</b> · ⭐ ${l.rating||'new'} · ${l.sold||0} sold · 📍 ${esc(l.city)}</div><p>${esc(l.desc)}</p></div></div>`;
+  if(own)h+=`<div class="note">This is your listing.</div><button class="btn dim" data-a="del" data-v="${esc(l.id)}">Remove listing</button>`;
+  else{
+    h+=`<div class="note">🔒 Escrow holds ${rs(pr)} until you confirm ${l.type==='gig'?'the work is delivered':'you received the item'}. Practice money only.</div>`;
+    h+=`<button class="btn gold glow" data-a="buy" data-v="${esc(l.id)}" ${can?'':'disabled'}>${l.type==='gig'?'Hire now':'Buy now'} · ${rs(pr)}</button>`;
+    if(!can)h+=`<div class="sm neg" style="margin-top:6px">Not enough coins. Collect stall income or make a sale!</div>`;
+    h+=`<button class="btn pur" style="margin-top:12px" data-a="haggle" data-v="${esc(l.id)}" ${tried?'disabled':''}>${tried?'🤝 Haggled today':'🤝 Haggle mini-game'}</button><button class="btn dim" style="margin-top:12px" data-a="save" data-v="${esc(l.id)}">${S.saved.includes(l.id)?'♥ Saved':'♡ Save for later'}</button>`;
+  }
+  return h+'</div>';
+}
+
+const EMQ=['📦','🍵','🥥','🧵','💎','💻','🎨','🛠️','📚','🍯','🌶️','👕'];
+function sell(){
+  return hud()+`<div class="enter"><h1>🏷️ Open your shop</h1><div class="mut sm">Sell what you make, grow or resell, or a skill you can be paid for. +15 XP per listing!</div><div class="card"><label>I want to</label><select id="f-type"><option value="good">Sell goods</option><option value="gig">Offer freelance service</option></select><label>Title</label><input id="f-title" maxlength="70" placeholder="e.g. Fresh cinnamon 250g"><label>Category</label><select id="f-cat"></select><label>Price (LKR)</label><input id="f-price" type="number" inputmode="numeric" min="1" max="10000000" placeholder="1500"><label>Pick an icon</label><div class="chips" id="emq">${EMQ.map((e,i)=>`<button class="chip ${i?'':'on'}" data-a="em" data-v="${e}">${e}</button>`).join('')}</div><input id="f-em" type="hidden" value="📦"><label>Your name</label><input id="f-seller" maxlength="30" value="${esc(S.me)}" placeholder="Name shown to buyers"><label>City</label><input id="f-city" maxlength="30" value="${esc(S.city)}"><label>Description</label><textarea id="f-desc" rows="3" maxlength="300" placeholder="Quality, quantity, delivery, turnaround…"></textarea><button class="btn gold glow" data-a="post">🚀 Post listing (+15 XP)</button></div><div class="note">Photos, real payments and delivery tracking need the backend (see ROADMAP.md). Listings are saved on this device.</div></div>`;
+}
+
+function orders(){
+  let h=hud()+`<div class="enter"><h1>📦 Orders</h1>`;
+  if(!S.orders.length)return h+'<div class="card mut">No orders yet. Buy something, or post a listing and wait for a customer. 🛎️</div></div>';
+  S.orders.forEach(o=>{const buy=o.role==='buy',st=o.status,s1=1,s2=st==='done',s3=!!o.rated;
+    h+=`<div class="card"><div class="row"><div style="font-size:36px">${esc(o.em)}</div><div style="flex:1"><h3>${esc(o.title)}</h3><div class="sm mut">${buy?'You bought':'Customer'+(o.sim?' (practice buyer)':'')} · ${rs(o.amount)}</div></div><span class="tag ${st==='done'?'ok':'wait'}">${st==='escrow'?'In escrow':'Completed'}</span></div><div class="steps"><span>Paid</span><i class="on"></i><span>${buy?'Received':'Delivered'}</span><i class="${s2?'on':''}"></i>${buy?`<span>Rated</span><i class="${s3?'on':''}"></i>`:''}</div>`;
+    if(buy&&st==='escrow')h+=`<button class="btn sm" style="margin-top:10px" data-a="confirm" data-v="${o.id}">✅ I got it, release payment</button>`;
+    if(buy&&st==='done'&&!o.rated)h+=`<div class="row" style="margin-top:10px;flex-wrap:wrap"><span class="sm mut">Rate:</span>${[1,2,3,4,5].map(n=>`<button class="chip" data-a="rate" data-v="${o.id}|${n}">${n}⭐</button>`).join('')}</div>`;
+    if(!buy&&st==='escrow')h+=`<button class="btn sm gold" style="margin-top:10px" data-a="deliver" data-v="${o.id}">🚚 Mark delivered, get paid</button>`;
+    h+='</div>'});
+  return h+'</div>';
+}
+
+function me(){
+  const l=lvlOf(S.xp),pct=Math.round((S.xp-lvXp(l))/(lvXp(l+1)-lvXp(l))*100),nb=Object.keys(S.badges).length;
+  const steps=[['📝','List 3 things',S.mine.length>=3,'sell'],['💸','Make your first sale',S.firstSale,'orders'],['⭐','Reach 5 sales',S.sales>=5,'orders'],['🚢','Earn Rs 100,000',S.earned>=100000,'home']];
+  return hud()+`<div class="enter"><div class="hero"><div class="sm">Net worth · practice money</div><b class="big">${rs(netWorth())}</b><div class="sm">Earned ${rs(S.earned)} · Spent ${rs(S.spent)}</div></div>
+  <div class="card"><div class="row sb"><h2 style="margin:0">${rankOf(l)}</h2><span class="sm mut">Level ${l} → ${l+1}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>
+  <div class="card"><h2>🏆 Badges ${nb}/${BADGES.length}</h2><div class="badges">${BADGES.map(b=>`<div class="bdg ${S.badges[b[0]]?'':'lock'}" title="${esc(b[2])}">${b[1]}</div>`).join('')}</div><div class="sm mut" style="margin-top:8px">${BADGES.filter(b=>!S.badges[b[0]]).slice(0,3).map(b=>b[1]+' '+b[2]).join(' · ')||'All unlocked! 👑'}</div></div>
+  <div class="card"><h2>🎯 Milestones</h2>${steps.map(s=>`<div class="tx"><span>${s[0]} ${s[1]}</span><b>${s[2]?'✅':`<button class="chip" data-a="tab" data-v="${s[3]}">Go</button>`}</b></div>`).join('')}</div>
+  <div class="card"><h2>💼 Skills to sell abroad</h2><div class="sm mut">Freelancing earns foreign currency from overseas clients while you live in Sri Lanka.</div><div class="tx"><span>💻 Web & app development</span><a class="chip" href="../code/">Learn ▶</a></div><div class="tx"><span>🤖 AI & data</span><a class="chip" href="../code/">Learn ▶</a></div><div class="tx"><span>🗣️ Translation (Sinhala/Tamil/English)</span><span class="sm mut">Sell it</span></div><div class="tx"><span>🎨 Design & video</span><span class="sm mut">Sell it</span></div></div>
+  <div class="card"><h2>🚢 What the world buys</h2><div class="sm mut">Ceylon tea, cinnamon, spices, coconut products, gems, handloom and batik. Add value (packaging, branding, certification) instead of selling raw.</div></div>
+  <div class="card"><h2>🧾 History</h2>${S.ledger.length?S.ledger.slice(0,12).map(e=>`<div class="tx"><span>${esc(e.t)}</span><b class="${e.a>=0?'pos':'neg'}">${e.a>=0?'+':''}${rs(e.a)}</b></div>`).join(''):'<div class="mut sm">No transactions yet.</div>'}</div>
+  <div class="note">💡 Coins here are <b>play money</b> to practise trading risk-free. No real payments happen yet, and no app can promise wealth: real income needs real customers, delivery and time.</div></div>`;
+}
+
+const TABS=[['home','🏠','Home'],['shop','🛍️','Market'],['sell','🏷️','Sell'],['orders','📦','Orders'],['me','🏆','Me']];
+function render(){
+  const f={home,shop,sell,orders,me};
+  let h=V.view?detail():(f[V.tab]||home)();
+  const pend=S.orders.filter(o=>o.status==='escrow'&&o.role==='sell').length,dly=S.claimedDay!==today()||S.spinDay!==today();
+  h+=`<div class="tabs">${TABS.map(t=>`<button class="${V.tab===t[0]&&!V.view?'on':''}" data-a="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}${(t[0]==='orders'&&pend)||(t[0]==='home'&&dly)?'<i class="dot"></i>':''}</button>`).join('')}</div>`;
+  const qf=document.activeElement&&document.activeElement.id==='q';
+  app.innerHTML=h;V.enter=false;
+  if(V.tab==='sell'&&!V.view)fillCats();
+  if(qf){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+  tick();
+}
+function fillCats(){const t=$('#f-type'),c=$('#f-cat');if(!t||!c)return;const f=()=>{c.innerHTML=(t.value==='good'?GOODS:GIGS).map(x=>`<option>${esc(x)}</option>`).join('')};f();t.onchange=f}
+function go(tab){V.tab=tab;V.view=null;V.enter=true;render();scrollTo(0,0)}
+
+/* ================= modals ================= */
+function modal(html,keep){closeModal();const o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML=`<div class="mdl">${html}</div>`;o.onclick=e=>{if(e.target===o&&!keep)closeModal()};document.body.appendChild(o)}
+function closeModal(){const o=$('#ov');if(o)o.remove();render()}
+const WH=[{l:'Rs 200',c:200,col:'#1cb0f6',w:20},{l:'+25 XP',x:25,col:'#b66cff',w:15},{l:'Rs 500',c:500,col:'#2ecc71',w:18},{l:'Rs 1,000',c:1000,col:'#ff9600',w:12},{l:'+50 XP',x:50,col:'#e0457b',w:10},{l:'Rs 300',c:300,col:'#16a37f',w:15},{l:'Rs 2,500',c:2500,col:'#ff5a6a',w:7},{l:'💎 Rs 5,000',c:5000,col:'#ffc800',w:3}];
+function spinModal(){
+  const grad=WH.map((s,i)=>`${s.col} ${i*45}deg ${(i+1)*45}deg`).join(',');
+  modal(`<h1>🎡 Lucky wheel</h1><div class="wheelbox"><div class="ptr">▼</div><div class="wheel" id="wheel" style="background:conic-gradient(${grad})">${WH.map((s,i)=>`<span style="transform:rotate(${i*45+22.5}deg) translateY(-92px)">${s.l}</span>`).join('')}</div><div class="hub">⭐</div></div><button class="btn gold" id="go" data-a="dospin">SPIN!</button>`,true);
+}
+function doSpin(){
+  if(S.spinDay===today())return;S.spinDay=today();S.spins++;save();
+  const tot=WH.reduce((a,s)=>a+s.w,0);let r=Math.random()*tot,i=0;for(;i<WH.length;i++){r-=WH[i].w;if(r<=0)break}i=Math.min(i,WH.length-1);
+  const b=$('#go');b.disabled=true;const w=$('#wheel');
+  let n=0;const iv=setInterval(()=>{SFX.tick();if(++n>26)clearInterval(iv)},150);
+  w.style.transform=`rotate(${360*6+(360-(i*45+22.5))}deg)`;
+  setTimeout(()=>{const s=WH[i];if(s.c)coins(s.c,'Lucky wheel');if(s.x)xp(s.x);track('spin');save();confetti(70);SFX.big();buzz([50,30,50]);checkBadges();
+    $('.mdl').innerHTML=`<span class="em">🎉</span><h1>You won!</h1><div class="price" style="font-size:32px;margin:8px 0">${s.l}</div><button class="btn gold" data-a="close">Yay!</button>`},4400);
+}
+
+/* ---- haggle mini-game ---- */
+let HG=null;
+function haggleModal(id){
+  const l=byId(id);if(!l)return;modal(`<span class="em">🤝</span><h1>Haggle!</h1><div class="mut sm">Tap STOP when the marker is in the middle. Closer to the centre = bigger discount (up to 20%).</div><div class="hag"><i id="mk" style="left:0"></i></div><button class="btn gold" id="stop" data-a="stop">✋ STOP</button>`,true);
+  HG={id,pos:0,dir:1,t:performance.now(),sp:70,raf:0,done:false};
+  const step=t=>{if(!HG||HG.done)return;const dt=(t-HG.t)/1000;HG.t=t;HG.pos+=HG.dir*HG.sp*dt;if(HG.pos>100){HG.pos=100;HG.dir=-1}if(HG.pos<0){HG.pos=0;HG.dir=1}HG.sp+=10*dt;const m=$('#mk');if(m)m.style.left=HG.pos+'%';HG.raf=requestAnimationFrame(step)};
+  HG.raf=requestAnimationFrame(step);
+}
+function haggleStop(){
+  if(!HG||HG.done)return;HG.done=true;cancelAnimationFrame(HG.raf);
+  const d=Math.abs(HG.pos-50),pct=d<4?20:d<12?12:d<24?6:0,l=byId(HG.id);
+  S.haggle[HG.id]={day:today(),pct};
+  const msg=pct===20?'🎯 PERFECT!':pct===12?'🔥 Great!':pct===6?'👍 Good':'😅 Miss';
+  if(pct){xp(pct>=12?20:10);track('haggle');if(pct===20)S.perfect++;confetti(pct===20?90:40);SFX.win();buzz(40)}else{SFX.no()}
+  save();checkBadges();
+  $('.mdl').innerHTML=`<span class="em">${pct?'🤝':'😅'}</span><h1>${msg}</h1><div class="mut">${pct?`${pct}% off on ${esc(l.title)}`:'The seller would not budge. Try another item tomorrow.'}</div><button class="btn gold" style="margin-top:14px" data-a="close">${pct?'Great, show me the price':'OK'}</button>`;
+  HG=null;
+}
+
+/* ================= actions ================= */
+function buy(id){
+  const l=byId(id);if(!l)return;const pr=priceOf(l);if(pr>S.wallet||!l.seed)return;
+  S.wallet-=pr;S.spent+=pr;log('Escrow: '+l.title,-pr);
+  S.orders.unshift({id:uid(),lid:l.id,title:l.title,em:l.em,amount:pr,role:'buy',status:'escrow',d:Date.now()});
+  track('buy');xp(10);save();SFX.coin();buzz(30);fx(['🛒','🪙','✨'],8);checkBadges();go('orders');toast('🔒 Paid into escrow · +10 XP');
+}
+function confirmRecv(id){const o=S.orders.find(x=>x.id===id);if(!o||o.status!=='escrow')return;o.status='done';xp(10);save();SFX.win();fx(['✅','⭐'],8);render();toast('✅ Payment released · +10 XP')}
+function rate(id,n){const o=S.orders.find(x=>x.id===id);if(!o||o.rated)return;o.rated=n;track('rate');xp(10);save();SFX.win();fx(['⭐'],10);checkBadges();render();toast('⭐ Thanks for rating! +10 XP')}
+function deliver(id){
+  const o=S.orders.find(x=>x.id===id);if(!o||o.status!=='escrow'||o.role!=='sell')return;
+  o.status='done';S.wallet+=o.amount;S.earned+=o.amount;S.sales++;log('Sale: '+o.title,o.amount);
+  const l=S.mine.find(x=>x.id===o.lid);if(l)l.sold=(l.sold||0)+1;
+  const first=!S.firstSale;S.firstSale=true;track('deliver');xp(first?40:25);save();confetti(first?100:50);SFX.big();buzz([40,30,40]);fx(['🪙','💰','💵'],14);checkBadges();render();toast(first?`🎉 FIRST SALE! ${rs(o.amount)} · +40 XP`:`💰 Paid ${rs(o.amount)} · +25 XP`);
+}
+function post(){
+  const t=$('#f-type').value,title=$('#f-title').value.trim(),price=Math.round(+$('#f-price').value);
+  if(title.length<3){SFX.no();$('#f-title').classList.add('shake');return toast('Add a title')}
+  if(!(price>=1&&price<=1e7)){SFX.no();return toast('Enter a price in LKR')}
+  S.me=$('#f-seller').value.trim().slice(0,30)||'You';S.city=$('#f-city').value.trim().slice(0,30)||'Sri Lanka';
+  S.mine.unshift({id:'m'+uid(),type:t,cat:$('#f-cat').value,title:title.slice(0,70),em:($('#f-em').value||'📦').slice(0,4),price,city:S.city,desc:($('#f-desc').value.trim().slice(0,300))||'No description.',seller:S.me,rating:0,sold:0,sim:0});
+  track('post');xp(15);S.lastSim=0;save();SFX.win();confetti(50);checkBadges();V.kind=t;V.cat='All';go('shop');toast('🚀 Listed! Customers may arrive soon 🛎️');
+}
+function collect(){const p=Math.floor(stallPend());if(p<1){toast('Nothing to collect yet');return}S.wallet+=p;log('Stall income',p);S.stall.last=Date.now();track('collect');xp(5);save();SFX.coin();buzz(20);fx(['🪙','💰'],10);checkBadges();render();toast('🪙 Collected '+rs(p))}
+function upgrade(){const c=stallUp(S.stall.lvl);if(S.wallet<c)return;S.wallet-=c;S.stall.lvl++;log('Stall upgrade',-c);xp(20);save();SFX.big();confetti(70);checkBadges();render();toast('🏪 Stall level '+S.stall.lvl+'!')}
+function daily(){if(S.claimedDay===today())return;const c=DAILY[(S.streak-1)%7];S.claimedDay=today();coins(c,'Daily reward');xp(10);save();SFX.big();confetti(80);buzz([40,30,40]);fx(['🪙','🎁','⭐'],12);checkBadges();render();toast('🎁 +'+rs(c))}
+function quest(id){const q=QPOOL.find(x=>x.id===id);if(!q||S.q.c[id]||(S.q.p[id]||0)<q.n)return;S.q.c[id]=1;coins(q.c,'Quest: '+q.t);xp(q.x);save();SFX.win();confetti(40);fx(['🪙','⭐'],8);render()}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
+  if(a!=='hustle')SFX.tap();
+  switch(a){
+    case'tab':go(v);if(v==='orders'){simulate();render()}break;
+    case'open':V.view=v;V.enter=true;render();scrollTo(0,0);break;
+    case'back':V.view=null;V.enter=true;render();break;
+    case'kind':V.kind=v;V.cat='All';render();break;
+    case'cat':V.cat=v;render();break;
+    case'buy':buy(v);break;
+    case'save':{const i=S.saved.indexOf(v);i>=0?S.saved.splice(i,1):S.saved.push(v);save();render();break}
+    case'del':S.mine=S.mine.filter(l=>l.id!==v);V.view=null;save();render();break;
+    case'confirm':confirmRecv(v);break;
+    case'rate':{const p=v.split('|');rate(p[0],+p[1]);break}
+    case'deliver':deliver(v);break;
+    case'post':post();break;
+    case'em':$('#f-em').value=v;document.querySelectorAll('#emq .chip').forEach(c=>c.classList.toggle('on',c===b));break;
+    case'hustle':hustle();break;
+    case'collect':collect();break;
+    case'upgrade':upgrade();break;
+    case'daily':daily();break;
+    case'quest':quest(v);break;
+    case'spin':spinModal();break;
+    case'dospin':doSpin();break;
+    case'haggle':haggleModal(v);break;
+    case'stop':haggleStop();break;
+    case'close':closeModal();break;
+    case'snd':S.sound=!S.sound;save();b.textContent=S.sound?'🔊':'🔇';break;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){V.q=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='sort'){V.sort=e.target.value;render()}});
+
+/* ================= live ticks ================= */
+function tick(){
+  const f=$('#ftimer');if(f){const left=36e5-(Date.now()%36e5),m=Math.floor(left/6e4),s=Math.floor(left%6e4/1e3);f.textContent='⏱ '+m+':'+String(s).padStart(2,'0')}
+  const p=$('#pend');if(p){const x=Math.floor(stallPend());p.textContent=rs(x);const b=$('#stallbar');if(b)b.style.width=Math.round(x/stallCap(S.stall.lvl)*100)+'%'}
+}
+setInterval(tick,1000);
+setInterval(()=>{const n=simulate();if(n){SFX.ding();buzz(40);toast('🛎️ A customer ordered from your shop!');if(V.tab==='orders'||V.tab==='home')render()}},20000);
+
+/* ================= boot ================= */
+dailyInit();simulate();
+S.lvlSeen=Math.max(S.lvlSeen,1);save();
+render();
+if(!S.welcome){S.welcome=true;save();modal(`<span class="em">🏝️</span><h1>Welcome to Lanka Market</h1><div class="mut" style="margin:8px 0">Buy, sell and freelance. Haggle, spin, run your stall and build your wealth. All with practice money, so it's risk-free!</div><button class="btn gold" data-a="close">Let's trade! 🚀</button>`)}
+else if(S.claimedDay!==today()){setTimeout(()=>{if(!$('#ov'))toast('🎁 Your daily reward is ready on Home!')},700)}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
