@@ -1,7 +1,7 @@
 {
   "name": "Learnify",
   "short_name": "Learnify",
-  "description": "Code Prodigy + Shukr Quest + Husband Quest in one game: learn to code, how real apps are built, and how to be a better husband.",
+  "description": "Code Prodigy + Lanka Market in one game: learn to code, then buy, sell and freelance.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -17,7 +17,6 @@
   "shortcuts": [
     
     {"name": "Code Prodigy", "url": "./code/"},
-    {"name": "Shukr Quest", "url": "./shukr/"},
-    {"name": "Husband Quest", "url": "./husband/"}
+    {"name": "Lanka Market", "url": "./market/"}
   ]
 }
