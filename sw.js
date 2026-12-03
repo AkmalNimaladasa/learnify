@@ -1,5 +1,5 @@
 // Learnify service worker: one SW for the hub and its worlds. Network-first for app files, cache-first for CDN runtimes.
-const V = 'learnify-31318750ff';
+const V = 'learnify-698c90512d';
 const SHELL = ['./', 'index.html', 'qbank.js', 'cards.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'market/', 'market/index.html', 'code/', 'code/index.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'learnify-cdn').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
